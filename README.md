@@ -12,8 +12,8 @@
 ### 1. Création de l'interface IDao avec une méthode getData
 
 ```java
-public interface IDao {
-	double getData();
+public interface IDao { 
+    double getData();
 }
 ```
 
@@ -135,21 +135,35 @@ public class MetierImplDyn implements IMetier {
 
 ##### Version XML
 
-**Description:**
-
-
 **Fichier de configuration XML:**
 ```xml
-
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <bean id="d" class="ma.amine.tp1.dao.DaoImplV2"></bean>
+    <bean id="metier" class="ma.amine.tp1.metier.MetierImplDyn">
+        <constructor-arg name="dao" ref="d"></constructor-arg>
+    </bean>
+</beans>
 ```
 
 **Code Java:**
 ```java
+public class PresSpringXML {
+    public static void main(String[] args) {
+        ApplicationContext springContext = new ClassPathXmlApplicationContext("config.xml");
 
+        IMetier metier = (IMetier) springContext.getBean("metier");
+        System.out.println(metier.calcul());
+    }
+}
 ```
 
-**Résultat:**
-
+**Résultat:**\
+Calcul de donnees...\
+Getting data from Detector\
+0.33
 
 **Avantages:**
 
@@ -164,9 +178,45 @@ public class MetierImplDyn implements IMetier {
 **Description:**
 
 
-**Code Java:**
+**Code Presentation:**
 ```java
+public class PresSpringAnn {
+    public static void main(String[] args) {
+        ApplicationContext springContext = new AnnotationConfigApplicationContext("ma.amine.tp1");
 
+        IMetier metier = springContext.getBean(IMetier.class);
+        System.out.println(metier.calcul());
+    }
+}
+```
+
+**Code Metier:**
+```java
+@Component("m")
+public class MetierImplDyn implements IMetier {
+    @Autowired
+    @Qualifier("d")
+    private IDao dao;
+
+    public MetierImplDyn(IDao dao) {
+        this.dao = dao;
+    }
+
+    public MetierImplDyn() {}
+    ...
+```
+
+**Code DAO:**
+```java
+@Component("d")
+public class DaoImpl implements IDao {
+    @Override
+    public double getData() {
+        System.out.println("Getting data from Database");
+        double data = 15.13;
+        return data;
+    }
+}
 ```
 
 **Résultat:**
