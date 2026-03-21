@@ -1,9 +1,9 @@
 # TP1 - Injection des dépendances
 
 ## Informations du projet
-- **Auteur:**
-- **Date:**
-- **Cours:**
+- **Auteur:** Amine Edarkaoui
+- **Date:** Mars 2026
+- **Cours:** Architecture JEE et Middlewate
 
 ---
 
@@ -12,7 +12,7 @@
 ### 1. Création de l'interface IDao avec une méthode getData
 
 ```java
-public interface IDao { 
+public interface IDao {
     double getData();
 }
 ```
@@ -57,6 +57,11 @@ public class MetierImpl implements IMetier {
         System.out.println("Calcul de donnees...");
         return dao.getData() * 3;
     }
+
+    @Override
+    public void setDao(IDao dao) {
+        this.dao = dao;
+    }
 }
 ```
 
@@ -84,12 +89,19 @@ public class MetierImplStat implements IMetier {
 ```
 
 **Résultat:**
+Calcul de donnees...
+Getting data from Database
+45.39
 
 
 **Avantages:**
+- Implementation simple et rapide.
+- Pas besoin de configuration externe.
 
 
 **Inconvénients:**
+- Couplage fort avec `DaoImpl`.
+- Difficile de remplacer la source de donnees pour les tests ou l'evolution.
 
 
 ---
@@ -97,6 +109,7 @@ public class MetierImplStat implements IMetier {
 #### b. Par instanciation dynamique
 
 **Description:**
+Le composant metier recoit son DAO de l'exterieur (constructeur ou setter), ce qui reduit le couplage et facilite le changement d'implementation.
 
 
 ```java
@@ -121,12 +134,21 @@ public class MetierImplDyn implements IMetier {
 ```
 
 **Résultat:**
+Exemple avec `DaoImpl`:
+Calcul de donnees...
+Getting data from Database
+45.39
 
 
 **Avantages:**
+- Couplage faible (dependance injectee).
+- Meilleure testabilite.
+- Plus flexible pour changer d'implementation DAO.
 
 
 **Inconvénients:**
+- Il faut un mecanisme externe pour creer et injecter les dependances.
+- Gestion manuelle plus verbeuse sans framework.
 
 
 ---
@@ -166,9 +188,14 @@ Getting data from Detector\
 0.33
 
 **Avantages:**
+- Configuration externe et centralisee des dependances.
+- Changement d'implementation sans modifier le code Java metier.
+- Bonne separation entre configuration et logique metier.
 
 
 **Inconvénients:**
+- Fichier XML supplementaire a maintenir.
+- Risque d'erreurs de configuration detectees a l'execution.
 
 
 ---
@@ -176,6 +203,7 @@ Getting data from Detector\
 ##### Version Annotations
 
 **Description:**
+Les composants sont detectes automatiquement par scan du package, et les dependances sont injectees via annotations (`@Component`, `@Autowired`, `@Qualifier`).
 
 
 **Code Presentation:**
@@ -220,206 +248,36 @@ public class DaoImpl implements IDao {
 ```
 
 **Résultat:**
+Calcul de donnees...
+Getting data from Database
+45.39
 
 
 **Avantages:**
+- Moins de configuration XML.
+- Code plus moderne et lisible avec les annotations Spring.
+- Integration naturelle avec l'ecosysteme Spring.
 
 
 **Inconvénients:**
+- Couplage au framework via annotations.
+- Le comportement d'injection est moins explicite qu'une configuration XML centralisee.
 
 
 ---
 
-## Partie 2 : Mini Projet - Framework Injection des dépendances
 
-### Objectif du Framework
-
-**Description:**
-
-
----
-
-### Architecture du Framework
-
-**Diagramme de classes:**
-
-
-**Description des composants:**
-
-
----
-
-### 1. Injection via fichier XML avec JAX Binding (OXM)
-
-**Description:**
-
-
-**Fichier de configuration XML:**
-```xml
-
-```
-
-**Classes du Framework:**
-```java
-
-```
-
-**Exemple d'utilisation:**
-```java
-
-```
-
-**Explication du fonctionnement:**
-
-
----
-
-### 2. Injection via Annotations
-
-**Description:**
-
-
-**Annotations personnalisées créées:**
-```java
-
-```
-
-**Classes du Framework:**
-```java
-
-```
-
-**Exemple d'utilisation:**
-```java
-
-```
-
-**Explication du fonctionnement:**
-
-
----
-
-### 3. Types d'injection supportés
-
-#### a. Injection via le Constructeur
-
-**Description:**
-
-
-```java
-
-```
-
-**Exemple:**
-
-
----
-
-#### b. Injection via le Setter
-
-**Description:**
-
-
-```java
-
-```
-
-**Exemple:**
-
-
----
-
-#### c. Injection via Attribut (Field)
-
-**Description:**
-
-
-```java
-
-```
-
-**Exemple:**
-
-
----
-
-## Tests et Démonstrations
-
-### Tests unitaires
-
-**Description:**
-
-
-```java
-
-```
-
-**Résultats:**
-
-
----
-
-### Démonstration complète
-
-**Scénario:**
-
-
-```java
-
-```
-
-**Résultat:**
-
-
----
-
-## Comparaison des approches
-
-### Tableau comparatif
-
-| Approche | Avantages | Inconvénients | Cas d'usage |
-|----------|-----------|---------------|-------------|
-| Instanciation statique | | | |
-| Instanciation dynamique | | | |
-| Spring XML | | | |
-| Spring Annotations | | | |
-| Framework personnalisé XML | | | |
-| Framework personnalisé Annotations | | | |
-
----
-
-## Difficultés rencontrées et solutions
-
-**Difficulté 1:**
-
-
-**Solution:**
-
-
-**Difficulté 2:**
-
-
-**Solution:**
-
-
----
-
-## Améliorations possibles
-
-1.
-
-2.
-
-3.
-
----
 
 ## Conclusion
 
 **Apprentissages:**
+- Difference entre couplage fort (instanciation directe) et couplage faible (injection).
+- Interet de l'IoC pour separer creation des objets et logique metier.
+- Deux approches Spring pour l'injection: XML et annotations.
 
 
 **Réflexion personnelle:**
+L'approche par annotations est la plus pratique pour un projet moderne, mais comprendre l'XML reste utile pour lire/maintenir des applications existantes et bien assimiler le principe d'injection des dependances.
 
 
 ---
@@ -427,10 +285,13 @@ public class DaoImpl implements IDao {
 ## Références
 
 1.
+    Cours et supports du module Spring (TP Injection des dependances).
 
 2.
+    Documentation Spring Framework: https://docs.spring.io/spring-framework/reference/
 
 3.
+    Documentation Maven: https://maven.apache.org/guides/
 
 ---
 
@@ -441,38 +302,49 @@ public class DaoImpl implements IDao {
 ```
 tp1/
 ├── pom.xml
+├── README.md
 ├── src/
 │   ├── main/
-│   │   └── java/
-│   │       └── ma/
-│   │           └── amine/
-│   │               └── tp1/
-│   │                   ├── App.java
-│   │                   ├── dao/
-│   │                   │   ├── IDao.java
-│   │                   │   ├── DaoImpl.java
-│   │                   │   └── DaoImplV2.java
-│   │                   └── metier/
-│   │                       ├── IMetier.java
-│   │                       └── MetierImpl.java
+│   │   ├── java/
+│   │   │   └── ma/
+│   │   │       └── amine/
+│   │   │           └── tp1/
+│   │   │               ├── dao/
+│   │   │               │   ├── IDao.java
+│   │   │               │   ├── DaoImpl.java
+│   │   │               │   └── DaoImplV2.java
+│   │   │               ├── metier/
+│   │   │               │   ├── IMetier.java
+│   │   │               │   ├── MetierImplStat.java
+│   │   │               │   └── MetierImplDyn.java
+│   │   │               └── pres/
+│   │   │                   ├── PresStat.java
+│   │   │                   ├── PresSpringXML.java
+│   │   │                   └── PresSpringAnn.java
+│   │   └── resources/
+│   │       └── config.xml
 │   └── test/
 │       └── java/
 │           └── ma/
 │               └── amine/
 │                   └── tp1/
 │                       └── AppTest.java
-└── README.md
 ```
 
 ### Commandes Maven utilisées
 
 ```bash
 # Compilation
+mvn clean compile
 
 
 # Exécution
+mvn -Dexec.mainClass="ma.amine.tp1.pres.PresStat" org.codehaus.mojo:exec-maven-plugin:3.5.0:java
+mvn -Dexec.mainClass="ma.amine.tp1.pres.PresSpringXML" org.codehaus.mojo:exec-maven-plugin:3.5.0:java
+mvn -Dexec.mainClass="ma.amine.tp1.pres.PresSpringAnn" org.codehaus.mojo:exec-maven-plugin:3.5.0:java
 
 
 # Tests
+mvn test
 
 ```
